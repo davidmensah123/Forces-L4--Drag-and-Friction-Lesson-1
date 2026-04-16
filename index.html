@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Drag and Friction - Interactive Lesson</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: #fefce8;
+            color: #422006;
+            /* Base font size set to 14pt */
+            font-size: 14pt;
+            line-height: 1.6;
+        }
+
+        .card {
+            background: white;
+            border-radius: 1.5rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid #fef08a;
+        }
+
+        .btn-action {
+            background-color: #854d0e;
+            color: white;
+            padding: 0.6rem 1.4rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            transition: all 0.2s;
+            cursor: pointer;
+            text-align: center;
+            border: none;
+            font-size: 11pt;
+        }
+
+        .btn-action:hover {
+            background-color: #451a03;
+            transform: translateY(-2px);
+        }
+
+        .marker {
+            display: inline-block;
+            margin-left: 10px;
+            font-weight: bold;
+            font-size: 1.4rem;
+        }
+        .tick { color: #10b981; }
+        .cross { color: #ef4444; }
+
+        .input-text {
+            border-bottom: 2px solid #fde047;
+            background: transparent;
+            outline: none;
+            width: 100%;
+            font-weight: 600;
+            color: #854d0e;
+            padding: 4px 5px;
+            font-size: 12pt;
+        }
+
+        .feedback-note {
+            display: none;
+            font-size: 11pt;
+            margin-top: 10px;
+            padding: 12px;
+            border-radius: 8px;
+            background: #fffbeb;
+            border-left: 4px solid #854d0e;
+        }
+
+        h1 { font-size: 3.5rem !important; }
+        h2 { font-size: 1.8rem !important; color: #713f12; }
+        h4 { font-size: 1.2rem !important; font-weight: 700; }
+
+        .surface-pattern { fill: #d4d4d8; }
+        .block-transition { transition: transform 1s ease-in-out; }
+
+        /* Simulation Animations */
+        @keyframes drift {
+            from { stroke-dashoffset: 40; }
+            to { stroke-dashoffset: 0; }
+        }
+        .flow-line { stroke-dasharray: 4, 10; animation: drift 1.5s linear infinite; }
+        .flow-line-fast { stroke-dasharray: 4, 10; animation: drift 0.5s linear infinite; }
+        
+        .turbulence { opacity: 0; transition: opacity 0.5s; }
+        .is-boxy .turbulence { opacity: 0.6; }
+        .is-boxy .drag-bar { background-color: #ef4444; width: 90% !important; }
+        .drag-bar { transition: width 0.5s ease-in-out, background-color 0.5s; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-5xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="font-extrabold text-amber-900 mb-2 tracking-tighter uppercase">Drag and Friction</h1>
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-bold uppercase tracking-widest text-amber-700">
+                <span>Microscopic Bumps</span> • <span>Lubrication</span> • <span>Air Resistance</span> • <span>Streamlining</span>
+            </div>
+        </header>
+
+        <!-- Section 1: What is Friction? -->
+        <section class="card border-l-8 border-amber-500">
+            <h2 class="font-bold mb-4 underline decoration-amber-200 underline-offset-8">1. What is Friction?</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="space-y-4">
+                    <p>Friction is a force that acts in the <b>opposite direction</b> to motion. It is created when two surfaces are in contact. Friction is measured in <b>Newtons (N)</b> using a <b>Newton meter</b>.</p>
+                    <div class="p-4 bg-amber-50 rounded-xl border border-amber-100">
+                        <p class="font-bold text-sm mb-2">Check the Effects:</p>
+                        <p class="text-sm">List three effects of friction:</p>
+                        <ul class="text-xs space-y-1 font-bold list-disc list-inside text-amber-900">
+                            <li>Slows down objects.</li>
+                            <li>Produces heat.</li>
+                            <li>Causes wear and tear.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="bg-slate-100 p-6 rounded-3xl flex flex-col items-center">
+                    <h4 class="text-xs uppercase text-slate-500 mb-4">Microscopic Model (Fig 1)</h4>
+                    <svg viewBox="0 0 200 100" class="w-full h-auto">
+                        <!-- Top Surface -->
+                        <path d="M20 40 L30 35 L40 45 L50 35 L60 45 L70 35 L80 45 L90 35 L100 45 L110 35 L120 45 L130 35 L140 45 L150 35 L160 45 L170 35 L180 40" fill="none" stroke="#475569" stroke-width="2" />
+                        <!-- Bottom Surface -->
+                        <path d="M20 45 L30 50 L40 40 L50 50 L60 40 L70 50 L80 40 L90 50 L100 40 L110 50 L120 40 L130 50 L140 40 L150 50 L160 40 L170 50 L180 45" fill="none" stroke="#94a3b8" stroke-width="2" />
+                        <text x="100" y="25" text-anchor="middle" font-size="8" font-weight="bold" fill="#475569">Surface A</text>
+                        <text x="100" y="75" text-anchor="middle" font-size="8" font-weight="bold" fill="#94a3b8">Surface B</text>
+                    </svg>
+                    <p class="text-[10pt] text-slate-500 mt-2 text-center italic">Microscopic pits and spikes <b>lock into each other</b>, preventing smooth movement.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Reducing & Needing Friction -->
+        <section class="card border-t-8 border-yellow-500">
+            <h2 class="font-bold mb-4 underline decoration-yellow-200 underline-offset-8">2. Controlling Friction</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="space-y-4">
+                    <p>Friction leads to <b>waste of energy</b> (as heat) and needs to be reduced using techniques like:</p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <div class="p-3 bg-yellow-50 border border-yellow-100 rounded-xl text-sm">
+                            <b>1. Lubrication:</b> Oiling surfaces fills the pits so they don't lock.
+                        </div>
+                        <div class="p-3 bg-yellow-50 border border-yellow-100 rounded-xl text-sm">
+                            <b>2. Smoothing:</b> Polishing surfaces to break off the spikes.
+                        </div>
+                        <div class="p-3 bg-yellow-50 border border-yellow-100 rounded-xl text-sm">
+                            <b>3. Ball Bearings:</b> Rolling balls reduce the contact area.
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-stone-900 p-6 rounded-3xl text-white">
+                    <h4 class="text-amber-400 uppercase text-xs mb-4 text-center">Essential Friction</h4>
+                    <p class="text-xs mb-4 italic">"Friction is not always unwanted. It provides the grip needed for safety and movement."</p>
+                    <div class="bg-white/5 p-4 rounded-xl border border-white/10 space-y-4">
+                        <div>
+                            <p class="font-bold text-xs mb-1">Q1. Why do we need friction to walk?</p>
+                            <input type="text" id="q-walk" class="input-text !text-white !text-xs" placeholder="Grip/Push...">
+                            <button onclick="checkAnswer('q-walk', ['push', 'ground', 'grip', 'sole', 'feet'])" class="btn-action mt-2 !py-1 px-4 text-[10px] !bg-amber-600">Check</button>
+                            <span id="mark-q-walk" class="marker"></span>
+                        </div>
+                        <div>
+                            <p class="font-bold text-xs mb-1">Q2. Where else is friction vital for safety?</p>
+                            <input type="text" id="q-brake" class="input-text !text-white !text-xs" placeholder="Vehicles...">
+                            <button onclick="checkAnswer('q-brake', ['brake', 'car', 'bike', 'bicycle', 'stop'])" class="btn-action mt-2 !py-1 px-4 text-[10px] !bg-amber-600">Check</button>
+                            <span id="mark-q-brake" class="marker"></span>
+                        </div>
+                        <div id="fb-q-walk" class="feedback-note !text-amber-100 !bg-stone-800"><b>Answer:</b> Friction allows the soles of our feet to grip the ground for a <b>push</b>, and is critical for <b>brakes</b> to stop cars and bicycles.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Friction Lab (Investigation & Graph) -->
+        <section class="card border-t-8 border-blue-500 bg-blue-50/20">
+            <h2 class="font-bold mb-2 underline decoration-blue-100 underline-offset-8">3. Lab: Friction on Surfaces</h2>
+            <p class="text-sm mb-6 italic">Measure the force required to move a 500g block over different materials. Collect data to draw the bar graph.</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Lab Area -->
+                <div class="bg-white p-6 rounded-3xl border-2 border-blue-200 flex flex-col items-center">
+                    <div class="relative w-full h-40 bg-slate-50 rounded-xl mb-6 flex items-end overflow-hidden border">
+                        <div id="sim-surface" class="absolute bottom-0 left-0 right-0 h-4 bg-slate-300"></div>
+                        <div id="sim-block" class="absolute bottom-4 left-4 block-transition">
+                            <svg viewBox="0 0 60 40" width="80" height="50">
+                                <rect x="5" y="15" width="50" height="25" fill="#a8a29e" stroke="#78350f" />
+                                <text x="30" y="32" text-anchor="middle" font-size="8" font-weight="bold" fill="#78350f">500g</text>
+                                <line x1="55" y1="28" x2="100" y2="28" stroke="#ef4444" stroke-width="2" />
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="w-full space-y-4">
+                        <label class="block text-xs font-bold uppercase">Select Surface:</label>
+                        <select id="sel-surface" class="w-full p-2 border rounded text-sm" onchange="resetLab()">
+                            <option value="Ice">Ice (Smooth)</option>
+                            <option value="Wood">Wood (Medium)</option>
+                            <option value="Carpet">Carpet (Rough)</option>
+                            <option value="Sandpaper">Sandpaper (Very Rough)</option>
+                        </select>
+                        <button onclick="runFrictionSim()" id="btn-pull" class="btn-action w-full !bg-blue-600 uppercase">Measure Pull Force</button>
+                    </div>
+                </div>
+
+                <!-- Results & Graph -->
+                <div class="space-y-6">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <h4 class="font-bold uppercase mb-2 text-[10px]">Frictional Force Data</h4>
+                        <table class="w-full text-xs border-collapse text-center">
+                            <tr class="bg-slate-800 text-white"><th class="p-1 border">Surface</th><th class="p-1 border">Force (N)</th></tr>
+                            <tbody id="fric-body">
+                                <tr data-s="Ice"><td class="p-1 border">Ice</td><td class="res-f p-1 border">-</td></tr>
+                                <tr data-s="Wood"><td class="p-1 border">Wood</td><td class="res-f p-1 border">-</td></tr>
+                                <tr data-s="Carpet"><td class="p-1 border">Carpet</td><td class="res-f p-1 border">-</td></tr>
+                                <tr data-s="Sandpaper"><td class="p-1 border">Sandpaper</td><td class="res-f p-1 border">-</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                        <h4 class="font-bold uppercase mb-2 text-[10px]">Surface vs Force Graph</h4>
+                        <div class="relative w-full h-32 border-l-2 border-b-2 border-slate-400 mt-4 ml-10 flex items-end justify-around px-2">
+                            <div id="bar-Ice" class="w-8 bg-sky-300 transition-all duration-500" style="height: 0%"></div>
+                            <div id="bar-Wood" class="w-8 bg-amber-600 transition-all duration-500" style="height: 0%"></div>
+                            <div id="bar-Carpet" class="w-8 bg-indigo-400 transition-all duration-500" style="height: 0%"></div>
+                            <div id="bar-Sandpaper" class="w-8 bg-orange-700 transition-all duration-500" style="height: 0%"></div>
+                            <div class="absolute -bottom-6 left-0 right-0 flex justify-around text-[7px] font-bold">
+                                <span>Ice</span><span>Wood</span><span>Carpet</span><span>Sand</span>
+                            </div>
+                            <div class="absolute -left-10 top-0 bottom-0 flex flex-col justify-between text-[7px] font-bold"><span>8N</span><span>0</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Investigation Detailed Report Section (New) -->
+            <div class="mt-10 bg-white p-8 rounded-3xl border-2 border-blue-100 shadow-sm">
+                <h4 class="text-blue-900 uppercase text-xs mb-6 tracking-widest text-center">Friction Investigation Report</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 text-xs">
+                    <!-- Column 1 -->
+                    <div class="space-y-6">
+                        <div>
+                            <p class="font-bold mb-1">1. Identify the independent and dependent variables:</p>
+                            <input type="text" id="lab-vars-full" class="input-text !text-xs !border-blue-200" placeholder="IV and DV...">
+                            <button onclick="checkAnswer('lab-vars-full', ['surface', 'force', 'newton'])" class="btn-action mt-2 !py-0.5 px-3 text-[10px] !bg-blue-600">Check</button>
+                            <span id="mark-lab-vars-full" class="marker"></span>
+                            <div id="fb-lab-vars-full" class="feedback-note"><b>IV:</b> Type of surface. <b>DV:</b> Frictional force (measured in Newtons).</div>
+                        </div>
+                        <div>
+                            <p class="font-bold mb-1">2. What are the control variables?</p>
+                            <input type="text" id="lab-ctrl" class="input-text !text-xs !border-blue-200" placeholder="What stayed the same?">
+                            <button onclick="checkAnswer('lab-ctrl', ['mass', 'weight', 'block', '500g'])" class="btn-action mt-2 !py-0.5 px-3 text-[10px] !bg-blue-600">Check</button>
+                            <span id="mark-lab-ctrl" class="marker"></span>
+                            <div id="fb-lab-ctrl" class="feedback-note">The <b>mass/weight of the block</b> (500g) must stay the same for a fair test.</div>
+                        </div>
+                    </div>
+                    <!-- Column 2 -->
+                    <div class="space-y-6">
+                        <div>
+                            <p class="font-bold mb-1">3. Describe the pattern in the results and give reasons:</p>
+                            <textarea id="lab-pattern-full" class="input-text !text-xs !border-blue-200 h-16 w-full" placeholder="Trend and reason..."></textarea>
+                            <button onclick="checkAnswer('lab-pattern-full', ['rougher', 'more', 'increase', 'bumps', 'lock'])" class="btn-action mt-2 !py-0.5 px-3 text-[10px] !bg-blue-600">Check</button>
+                            <span id="mark-lab-pattern-full" class="marker"></span>
+                            <div id="fb-lab-pattern-full" class="feedback-note">As the thickness/roughness of the surface increases, the force needed increases because more <b>microscopic bumps lock</b> together.</div>
+                        </div>
+                        <div>
+                            <p class="font-bold mb-1">4. Which surface had the most friction? Why?</p>
+                            <input type="text" id="lab-high-full" class="input-text !text-xs !border-blue-200" placeholder="Surface and reason...">
+                            <button onclick="checkAnswer('lab-high-full', ['sandpaper', 'rough', 'interlock', 'bumps'])" class="btn-action mt-2 !py-0.5 px-3 text-[10px] !bg-blue-600">Check</button>
+                            <span id="mark-lab-high-full" class="marker"></span>
+                            <div id="fb-lab-high-full" class="feedback-note"><b>Sandpaper</b>, because it is the <b>roughest</b> surface and creates the strongest interlocking force.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Drag, Air Resistance & terminal velocity -->
+        <section class="card border-t-8 border-slate-700 bg-slate-50/50">
+            <h2 class="font-bold mb-4 underline decoration-slate-200 underline-offset-8">4. Drag & Air Resistance</h2>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                <div class="space-y-4">
+                    <p><b>Drag</b> is the resistive force acting on an object moving through a <b>fluid</b> (gas or liquid). It acts in the opposite direction to motion.</p>
+                    <div class="p-4 bg-indigo-900 text-white rounded-2xl shadow-lg border-l-4 border-indigo-400">
+                        <h4 class="text-indigo-300 uppercase text-xs mb-2">Scientific Concept: Terminal Velocity</h4>
+                        <p class="text-xs leading-relaxed">As speed increases, drag increases. When <b>Drag = Thrust</b>, the object moves at a constant speed known as <b>Terminal Velocity</b>.</p>
+                    </div>
+                    
+                    <!-- NEW Interactive Aerodynamics Simulator -->
+                    <div id="sim-container" class="bg-slate-900 p-6 rounded-3xl flex flex-col items-center border-4 border-slate-800 shadow-inner">
+                        <h4 id="sim-title" class="text-slate-400 uppercase text-xs mb-4 tracking-widest">Aerodynamics Simulator</h4>
+                        
+                        <div class="relative w-full h-48 bg-slate-950 rounded-xl overflow-hidden border border-slate-800">
+                            <!-- Air Flow Lines -->
+                            <svg viewBox="0 0 200 100" class="w-full h-full absolute inset-0">
+                                <g id="flow-container">
+                                    <path d="M0 20 Q80 20 200 20" fill="none" stroke="#38bdf8" stroke-width="1.5" class="flow-line" />
+                                    <path id="path-mid" d="M0 50 Q80 50 200 50" fill="none" stroke="#38bdf8" stroke-width="2" class="flow-line" />
+                                    <path d="M0 80 Q80 80 200 80" fill="none" stroke="#38bdf8" stroke-width="1.5" class="flow-line" />
+                                </g>
+                                <!-- Turbulence Particles -->
+                                <g id="turb-group" class="turbulence">
+                                    <circle cx="150" cy="40" r="1.5" fill="#ef4444"><animate attributeName="opacity" values="0;1;0" dur="0.5s" repeatCount="indefinite"/></circle>
+                                    <circle cx="170" cy="60" r="1.5" fill="#ef4444"><animate attributeName="opacity" values="0;1;0" dur="0.7s" repeatCount="indefinite"/></circle>
+                                    <circle cx="160" cy="50" r="2" fill="#ef4444"><animate attributeName="opacity" values="0;1;0" dur="0.4s" repeatCount="indefinite"/></circle>
+                                </g>
+                                <!-- Vehicle Shape -->
+                                <path id="sim-vehicle-path" d="M50 70 Q70 40 110 40 T150 70 Z" fill="#ef4444" stroke="white" stroke-width="1" />
+                            </svg>
+
+                            <!-- Labels -->
+                            <div class="absolute top-2 right-2 text-right">
+                                <p class="text-[8px] font-bold text-slate-500 uppercase">Drag Force Meter</p>
+                                <div class="w-24 h-2 bg-slate-800 rounded-full mt-1 overflow-hidden">
+                                    <div id="drag-gauge" class="drag-bar h-full bg-emerald-400" style="width: 25%"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex gap-4 mt-6">
+                            <button onclick="setVehicle('car')" id="btn-car" class="px-4 py-1 rounded-full text-[10pt] font-bold uppercase bg-amber-600 text-white shadow-md transform scale-105">Streamlined Car</button>
+                            <button onclick="setVehicle('truck')" id="btn-truck" class="px-4 py-1 rounded-full text-[10pt] font-bold uppercase bg-slate-700 text-slate-300 hover:text-white">Boxy Truck</button>
+                        </div>
+                        <p id="sim-desc" class="text-[9pt] text-slate-400 mt-4 text-center italic">The sleek shape lets air slide past smoothly, creating low drag.</p>
+                    </div>
+                </div>
+
+                <!-- Investigation Task: Parachute -->
+                <div class="bg-white p-6 rounded-3xl border-2 border-indigo-200 shadow-sm">
+                    <h4 class="text-indigo-900 uppercase text-xs mb-4">Investigation: Drag on Parachutes</h4>
+                    <p class="text-xs italic mb-4">A student drops parachutes of areas 25cm², 50cm², 75cm², and 100cm².</p>
+                    <div class="space-y-4 text-xs">
+                        <div>
+                            <p class="font-bold">1. Independent & Dependent Variables?</p>
+                            <input type="text" id="para-vars" class="input-text !text-xs !border-indigo-200" placeholder="IV and DV...">
+                        </div>
+                        <div>
+                            <p class="font-bold">2. What are the control variables?</p>
+                            <input type="text" id="para-ctrl" class="input-text !text-xs !border-indigo-200" placeholder="Kept the same...">
+                        </div>
+                        <div>
+                            <p class="font-bold">3. Describe the pattern and give reasons:</p>
+                            <textarea id="para-ana" class="input-text !text-xs !border-indigo-200 h-16 w-full" placeholder="Trend and scientific reason..."></textarea>
+                        </div>
+                        <button onclick="checkParachuteTask()" class="btn-action w-full mt-2 !bg-indigo-600">Mark Investigation</button>
+                        <span id="mark-para-task" class="marker"></span>
+                        <div id="fb-para-task" class="feedback-note">IV: <b>Area</b>. DV: <b>Time taken</b> to fall. Control: <b>Height</b> of drop. <b>Pattern:</b> Larger area = slower fall because it creates more air resistance.</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Top Speed Challenge -->
+        <section class="card border-t-8 border-red-500 bg-red-50/20">
+            <h2 class="font-bold mb-4 underline decoration-red-100 underline-offset-8">5. The Aerodynamics Challenge</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="bg-white p-6 rounded-2xl border shadow-sm">
+                    <h4 class="text-red-800 uppercase text-xs mb-4">Comparing Top Speed</h4>
+                    <div class="flex flex-col gap-4">
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-red-50">
+                            <span class="text-sm font-bold">Lamborghini Aventador</span>
+                            <span class="text-xs bg-red-100 text-red-700 px-2 py-1 rounded font-bold uppercase">Streamlined</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl border border-slate-100">
+                            <span class="text-sm font-bold">Standard Semi-Truck</span>
+                            <span class="text-xs bg-slate-200 text-slate-700 px-2 py-1 rounded font-bold uppercase">Boxy</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <p class="font-bold text-sm">Critical Analysis Task:</p>
+                    <p class="text-sm">Which vehicle has the highest top speed? Explain why using the concept of drag and thrust.</p>
+                    <textarea id="q-speed" class="input-text h-24 text-xs" placeholder="Compare the shapes..."></textarea>
+                    <button onclick="checkAnswer('q-speed', ['lamborghini', 'streamlined', 'aerodynamic', 'less', 'drag', 'equal'])" class="btn-action mt-3 py-1 px-6 text-xs !bg-red-600">Submit Analysis</button>
+                    <span id="mark-q-speed" class="marker"></span>
+                    <div id="fb-q-speed" class="feedback-note"><b>Answer:</b> The <b>Lamborghini</b> has the highest top speed because it is <b>streamlined</b>. It experiences less air resistance, allowing it to reach a higher speed before drag equals thrust.</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final Plenary Assessment -->
+        <section class="card bg-slate-900 text-white">
+            <h2 class="text-amber-400 font-extrabold mb-8 text-center uppercase tracking-tighter">Final Knowledge Check (10 Points)</h2>
+            <div class="max-w-3xl mx-auto space-y-2 text-xs">
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>1. Friction opposes the motion of an object.</span>
+                    <select id="p1" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>2. Even the smoothest surfaces have microscopic bumps.</span>
+                    <select id="p2" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>3. Friction results in the gain of energy.</span>
+                    <select id="p3" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>4. Drag forces are resistive forces in fluids.</span>
+                    <select id="p4" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>5. Making surfaces rough is a way to reduce friction.</span>
+                    <select id="p5" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>6. Aerodynamic shapes have less air resistance.</span>
+                    <select id="p6" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>7. Aerodynamic shapes can reach higher top speeds.</span>
+                    <select id="p7" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>8. When drag equals thrust, the object accelerates.</span>
+                    <select id="p8" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>9. Drag force decreases as an object speeds up.</span>
+                    <select id="p9" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <div class="flex items-center justify-between p-2 bg-white/5 rounded border border-white/10">
+                    <span>10. Lubrication oiling fills pits on the surface.</span>
+                    <select id="p10" class="bg-slate-800 text-white rounded p-1"><option value="">?</option><option value="t">True</option><option value="f">False</option></select>
+                </div>
+                <button onclick="checkPlenary()" class="w-full btn-action bg-amber-600 hover:bg-amber-500 mt-6 !py-3 uppercase tracking-widest">Submit Plenary</button>
+                <div id="plenary-result" class="text-center font-bold text-amber-400 mt-4 text-lg h-8"></div>
+            </div>
+        </section>
+    </div>
+
+    <footer class="py-12 text-center text-amber-900 text-xs uppercase tracking-widest border-t border-amber-200 mt-10">
+        <p>© 2026 Science Mastery Series • Forces Module 4</p>
+    </footer>
+
+    <script>
+        const labResults = { Ice: null, Wood: null, Carpet: null, Sandpaper: null };
+
+        function resetLab() {
+            const block = document.getElementById('sim-block');
+            block.style.transition = "none";
+            block.style.transform = "translateX(0)";
+            const surface = document.getElementById('sel-surface').value;
+            const simSurf = document.getElementById('sim-surface');
+            
+            const colors = { Ice: '#e0f2fe', Wood: '#d6d3d1', Carpet: '#a5b4fc', Sandpaper: '#fdba74' };
+            simSurf.style.backgroundColor = colors[surface];
+        }
+
+        function runFrictionSim() {
+            const surface = document.getElementById('sel-surface').value;
+            const block = document.getElementById('sim-block');
+            const btn = document.getElementById('btn-pull');
+            
+            btn.disabled = true;
+            block.style.transition = "transform 1s ease-in-out";
+            block.style.transform = "translateX(100px)";
+
+            const forces = { Ice: 0.5, Wood: 2.0, Carpet: 4.5, Sandpaper: 6.0 };
+            const force = forces[surface];
+
+            setTimeout(() => {
+                labResults[surface] = force;
+                updateLabUI();
+                btn.disabled = false;
+            }, 1000);
+        }
+
+        function updateLabUI() {
+            for(let s in labResults) {
+                const row = document.querySelector(`tr[data-s="${s}"]`);
+                if(labResults[s] !== null) {
+                    row.querySelector('.res-f').innerText = labResults[s].toFixed(1) + "N";
+                    document.getElementById('bar-' + s).style.height = (labResults[s] / 8 * 100) + "%";
+                }
+            }
+        }
+
+        function checkAnswer(id, keywords) {
+            const val = document.getElementById(id).value.toLowerCase();
+            const markId = "mark-" + id;
+            const fbId = "fb-" + id;
+            const isCorrect = keywords.some(kw => val.includes(kw));
+            document.getElementById(markId).innerHTML = isCorrect ? '<span class="tick">✓</span>' : '<span class="cross">✗</span>';
+            const fb = document.getElementById(fbId);
+            if (fb) fb.style.display = 'block';
+        }
+
+        function checkParachuteTask() {
+            const vars = document.getElementById('para-vars').value.toLowerCase();
+            const ctrl = document.getElementById('para-ctrl').value.toLowerCase();
+            const ana = document.getElementById('para-ana').value.toLowerCase();
+            
+            const isV = (vars.includes('area') || vars.includes('size')) && (vars.includes('time') || vars.includes('speed'));
+            const isC = ctrl.includes('height') || ctrl.includes('mass') || ctrl.includes('weight');
+            const isA = (ana.includes('longer') || ana.includes('increase') || ana.includes('slower')) && (ana.includes('resistance') || ana.includes('drag'));
+
+            const mark = document.getElementById('mark-para-task');
+            if(isV && isC && isA) mark.innerHTML = '<span class="tick">✓</span>';
+            else mark.innerHTML = '<span class="cross">✗</span>';
+            
+            document.getElementById('fb-para-task').style.display = 'block';
+        }
+
+        // Section 4 Simulation Logic
+        function setVehicle(type) {
+            const container = document.getElementById('sim-container');
+            const vehicle = document.getElementById('sim-vehicle-path');
+            const pathMid = document.getElementById('path-mid');
+            const bar = document.getElementById('drag-gauge');
+            const desc = document.getElementById('sim-desc');
+            const btnCar = document.getElementById('btn-car');
+            const btnTruck = document.getElementById('btn-truck');
+
+            if (type === 'car') {
+                container.classList.remove('is-boxy');
+                vehicle.setAttribute('d', 'M50 70 Q70 40 110 40 T150 70 Z');
+                pathMid.setAttribute('d', 'M0 50 Q80 15 200 50');
+                bar.style.width = '25%';
+                bar.className = 'drag-bar h-full bg-emerald-400';
+                desc.innerText = 'The sleek shape lets air slide past smoothly, creating low drag.';
+                btnCar.className = 'px-4 py-1 rounded-full text-[10pt] font-bold uppercase bg-amber-600 text-white shadow-md transform scale-105';
+                btnTruck.className = 'px-4 py-1 rounded-full text-[10pt] font-bold uppercase bg-slate-700 text-slate-300 hover:text-white';
+            } else {
+                container.classList.add('is-boxy');
+                vehicle.setAttribute('d', 'M60 70 H150 V30 H60 Z');
+                pathMid.setAttribute('d', 'M0 50 L60 50 M150 50 L200 50');
+                bar.style.width = '90%';
+                bar.className = 'drag-bar h-full bg-red-500';
+                desc.innerText = 'The flat front forces air to crash into the vehicle, creating high drag and turbulence.';
+                btnTruck.className = 'px-4 py-1 rounded-full text-[10pt] font-bold uppercase bg-amber-600 text-white shadow-md transform scale-105';
+                btnCar.className = 'px-4 py-1 rounded-full text-[10pt] font-bold uppercase bg-slate-700 text-slate-300 hover:text-white';
+            }
+        }
+
+        function checkPlenary() {
+            const ans = { p1: 't', p2: 't', p3: 'f', p4: 't', p5: 'f', p6: 't', p7: 't', p8: 'f', p9: 'f', p10: 't' };
+            let score = 0;
+            for(let i=1; i<=10; i++) {
+                if(document.getElementById('p'+i).value === ans['p'+i]) score++;
+            }
+            document.getElementById('plenary-result').innerText = `Your Score: ${score}/10`;
+        }
+
+        window.onload = () => {
+            resetLab();
+            setVehicle('car');
+        };
+    </script>
+</body>
+</html>
